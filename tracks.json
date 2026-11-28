@@ -1,0 +1,392 @@
+[
+  {
+    "title": "ты любишь танцевать",
+    "artist": "CUPSIZE",
+    "file": "tracks/track01.mp3",
+    "cover": "covers/cover01.jpg"
+  },
+  {
+    "title": "туда сюда",
+    "artist": "prod. spaisy",
+    "file": "tracks/track02.mp3",
+    "cover": "covers/cover02.jpg"
+  },
+  {
+    "title": "Dirty",
+    "artist": "",
+    "file": "tracks/track03.mp3",
+    "cover": "covers/cover03.jpg"
+  },
+  {
+    "title": "Супермаркет",
+    "artist": "",
+    "file": "tracks/track04.mp3",
+    "cover": "covers/cover04.jpg"
+  },
+  {
+    "title": "я люблю котят демка",
+    "artist": "CUPSIZE",
+    "file": "tracks/track05.mp3",
+    "cover": "covers/cover05.jpg"
+  },
+  {
+    "title": "рэйчи",
+    "artist": "Табачка",
+    "file": "tracks/track06.mp3",
+    "cover": "covers/cover06.jpg"
+  },
+  {
+    "title": "морфин 4",
+    "artist": "",
+    "file": "tracks/track07.mp3",
+    "cover": "covers/cover07.jpg"
+  },
+  {
+    "title": "Dark Knight",
+    "artist": "prod. melokaj",
+    "file": "tracks/track08.mp3",
+    "cover": "covers/cover08.jpg"
+  },
+  {
+    "title": "no tomorrow (prod. skorpy)",
+    "artist": "cowboyclicker",
+    "file": "tracks/track09.mp3",
+    "cover": "covers/cover09.jpg"
+  },
+  {
+    "title": "thank god",
+    "artist": "prod. smazzebeats",
+    "file": "tracks/track10.mp3",
+    "cover": "covers/cover10.jpg"
+  },
+  {
+    "title": "dragging",
+    "artist": "prod. zvukiraja",
+    "file": "tracks/track11.mp3",
+    "cover": "covers/cover11.jpg"
+  },
+  {
+    "title": "Упырь",
+    "artist": "",
+    "file": "tracks/track12.mp3",
+    "cover": "covers/cover12.jpg"
+  },
+  {
+    "title": "Именинника рэп",
+    "artist": "",
+    "file": "tracks/track13.mp3",
+    "cover": "covers/cover12.jpg"
+  },
+  {
+    "title": "Осенние ветки",
+    "artist": "",
+    "file": "tracks/track14.mp3",
+    "cover": "covers/cover12.jpg"
+  },
+  {
+    "title": "Сайт",
+    "artist": "",
+    "file": "tracks/track15.mp3",
+    "cover": "covers/cover13.jpg"
+  },
+  {
+    "title": "тело",
+    "artist": "Раковая Выхухоль",
+    "file": "tracks/track16.mp3",
+    "cover": "covers/cover14.jpg"
+  },
+  {
+    "title": "НФС",
+    "artist": "",
+    "file": "tracks/track17.mp3",
+    "cover": "covers/cover15.jpg"
+  },
+  {
+    "title": "Научи меня курить",
+    "artist": "Раковая Выхухоль",
+    "file": "tracks/track18.mp3",
+    "cover": "covers/cover16.jpg"
+  },
+  {
+    "title": "Не Звони",
+    "artist": "prod. evo",
+    "file": "tracks/track19.mp3",
+    "cover": "covers/cover17.jpg"
+  },
+  {
+    "title": "апрель",
+    "artist": "22kageyoshi",
+    "file": "tracks/track20.mp3",
+    "cover": "covers/cover18.jpg"
+  },
+  {
+    "title": "ты в моих мыслях навсегда",
+    "artist": "",
+    "file": "tracks/track60.mp3",
+    "cover": "covers/cover36.jpg"
+  },
+  {
+    "title": "Hollywood Highway",
+    "artist": "FORTUNA 812",
+    "file": "tracks/track61.mp3",
+    "cover": "covers/cover37.jpg"
+  },
+  {
+    "title": "мы парализованы",
+    "artist": "unreleased",
+    "file": "tracks/track62.mp3",
+    "cover": "covers/cover38.jpg"
+  },
+  {
+    "title": "день рождения",
+    "artist": "unreleased",
+    "file": "tracks/track63.mp3",
+    "cover": "covers/cover39.jpg"
+  },
+  {
+    "title": "white tee w/ yung bruh",
+    "artist": "prod. nedarb",
+    "file": "tracks/track64.mp3",
+    "cover": "covers/cover40.jpg"
+  },
+  {
+    "title": "Red lipstick + 2 lines",
+    "artist": "Овсянкин",
+    "file": "tracks/track65.mp3",
+    "cover": "covers/cover41.jpg"
+  },
+  {
+    "title": "Забракованный",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track21.mp3",
+    "cover": "covers/cover19.jpg"
+  },
+  {
+    "title": "Дыра в затылке",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track22.mp3",
+    "cover": "covers/cover20.jpg"
+  },
+  {
+    "title": "Gopstop",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track23.mp3",
+    "cover": "covers/cover20.jpg"
+  },
+  {
+    "title": "Ирак и Пакистан",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track24.mp3",
+    "cover": "covers/cover20.jpg"
+  },
+  {
+    "title": "Granata",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track25.mp3",
+    "cover": "covers/cover20.jpg"
+  },
+  {
+    "title": "Hardmode",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track26.mp3",
+    "cover": "covers/cover20.jpg"
+  },
+  {
+    "title": "Liquid Snake",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track27.mp3",
+    "cover": "covers/cover21.jpg"
+  },
+  {
+    "title": "Blows Of Rage",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track28.mp3",
+    "cover": "covers/cover22.jpg"
+  },
+  {
+    "title": "PULL UP",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track29.mp3",
+    "cover": "covers/cover23.jpg"
+  },
+  {
+    "title": "I Won't Wake up",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track30.mp3",
+    "cover": "covers/cover24.jpg"
+  },
+  {
+    "title": "Pretend No One Died",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track31.mp3",
+    "cover": "covers/cover24.jpg"
+  },
+  {
+    "title": "End",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track32.mp3",
+    "cover": "covers/cover24.jpg"
+  },
+  {
+    "title": "Fuckman",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track33.mp3",
+    "cover": "covers/cover24.jpg"
+  },
+  {
+    "title": "Nothing",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track34.mp3",
+    "cover": "covers/cover24.jpg"
+  },
+  {
+    "title": "Brdm",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track35.mp3",
+    "cover": "covers/cover25.jpg"
+  },
+  {
+    "title": "Chance",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track36.mp3",
+    "cover": "covers/cover26.jpg"
+  },
+  {
+    "title": "Siren",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track37.mp3",
+    "cover": "covers/cover27.jpg"
+  },
+  {
+    "title": "Forbidden",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track38.mp3",
+    "cover": "covers/cover27.jpg"
+  },
+  {
+    "title": "Hill",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track39.mp3",
+    "cover": "covers/cover27.jpg"
+  },
+  {
+    "title": "Monochrome",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track40.mp3",
+    "cover": "covers/cover28.jpg"
+  },
+  {
+    "title": "My Fatal Disease",
+    "artist": "prod. LAZZY2WICE",
+    "file": "tracks/track41.mp3",
+    "cover": "covers/cover29.jpg"
+  },
+  {
+    "title": "I Think I Lost Something",
+    "artist": "prod. LAZZY2WICE",
+    "file": "tracks/track42.mp3",
+    "cover": "covers/cover29.jpg"
+  },
+  {
+    "title": "Moya",
+    "artist": "prod. LAZZY2WICE",
+    "file": "tracks/track43.mp3",
+    "cover": "covers/cover30.jpg"
+  },
+  {
+    "title": "КАК ГОРЯТ ГЛАЗА (до обработки)",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track44.mp3",
+    "cover": "covers/cover31.jpg"
+  },
+  {
+    "title": "Заглуши свою голову",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track45.mp3",
+    "cover": "covers/cover21.jpg"
+  },
+  {
+    "title": "WARRIOR",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track46.mp3",
+    "cover": "covers/cover21.jpg"
+  },
+  {
+    "title": "Через землю",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track47.mp3",
+    "cover": "covers/cover32.jpg"
+  },
+  {
+    "title": "Ржавая молодость",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track48.mp3",
+    "cover": "covers/cover32.jpg"
+  },
+  {
+    "title": "STAY SAFE",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track49.mp3",
+    "cover": "covers/cover32.jpg"
+  },
+  {
+    "title": "Проспект Октября",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track50.mp3",
+    "cover": "covers/cover32.jpg"
+  },
+  {
+    "title": "берег",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track51.mp3",
+    "cover": "covers/cover32.jpg"
+  },
+  {
+    "title": "способы убийства насекомых",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track52.mp3",
+    "cover": "covers/cover32.jpg"
+  },
+  {
+    "title": "Born from a Wish",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track53.mp3",
+    "cover": "covers/cover33.jpg"
+  },
+  {
+    "title": "DANCESIDE",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track54.mp3",
+    "cover": "covers/cover33.jpg"
+  },
+  {
+    "title": "I DONT",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track55.mp3",
+    "cover": "covers/cover33.jpg"
+  },
+  {
+    "title": "сепия сетчатки",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track56.mp3",
+    "cover": "covers/cover34.jpg"
+  },
+  {
+    "title": "Дискеты",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track57.mp3",
+    "cover": "covers/cover33.jpg"
+  },
+  {
+    "title": "2000",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track58.mp3",
+    "cover": "covers/cover35.jpg"
+  },
+  {
+    "title": "Rotten World",
+    "artist": "Lazzy2Wice",
+    "file": "tracks/track59.mp3",
+    "cover": "covers/cover28.jpg"
+  }
+]

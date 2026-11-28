@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xanredbull</title>
+<meta name="description" content="Личная страница xanredbull">
+<style>
+  :root {
+    --bg: #000;
+    --glass: rgba(18, 18, 18, .62);
+    --glass-2: rgba(255, 255, 255, .06);
+    --line: rgba(255, 255, 255, .12);
+    --text: #f4f4f4;
+    --muted: #8c8c8c;
+    --soft: #bdbdbd;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { color-scheme: dark; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; justify-content: center;
+    padding: 56px 16px 72px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Фон ---------- */
+  #bg { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: #000; }
+  #bg canvas, #bg video, #bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #bg video, #bg img {
+    filter: var(--bg-filter, none);
+    object-position: var(--bg-pos, 50% 50%);
+    transform-origin: var(--bg-pos, 50% 50%);
+    /* лёгкий запас масштаба 1.06, чтобы при сдвиге за мышкой не было видно краёв */
+    transform: translate(calc(var(--mx, 0) * 1%), calc(var(--my, 0) * 1%)) scale(calc(var(--bg-zoom, 1) * 1.06));
+  }
+  .bg-overlay {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(ellipse at center, rgba(0,0,0,0) 0%, rgba(0,0,0,.65) 100%),
+      rgba(0,0,0, var(--dim, .35));
+  }
+
+  main { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 18px; }
+
+  .card {
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 26px;
+    backdrop-filter: blur(18px) saturate(120%);
+    -webkit-backdrop-filter: blur(18px) saturate(120%);
+    box-shadow: 0 20px 60px rgba(0,0,0,.45);
+  }
+
+  /* ---------- Анимации ---------- */
+  @keyframes fadeIn   { from { opacity: 0; } }
+  @keyframes fadeUp   { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes avatarIn { from { opacity: 0; transform: scale(.7); } }
+  @keyframes pop      { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+
+  /* фон плавно проявляется при загрузке */
+  #bg { animation: fadeIn 1.8s ease both; }
+
+  /* вступление: профиль появляется по очереди */
+  .profile.in .avatar-wrap { animation: avatarIn 1s cubic-bezier(.2,.7,.2,1) .15s backwards; }
+  .profile.in h1           { animation: fadeUp .8s ease .45s backwards; }
+  .profile.in .tagline     { animation: fadeUp .8s ease .6s backwards; }
+  .profile.in .bio         { animation: fadeUp .8s ease .75s backwards; }
+
+  /* карточки ниже плавно выезжают при прокрутке */
+  .reveal {
+    opacity: 0; transform: translateY(32px) scale(.98);
+    transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1);
+  }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* содержимое карточки появляется по одному элементу */
+  .card.animating .playlist li,
+  .card.in .socials a {
+    animation: pop .6s cubic-bezier(.2,.7,.2,1) backwards;
+    animation-delay: calc(var(--i, 0) * 80ms + 250ms);
+  }
+
+  /* тонкая полоска прогресса прокрутки */
+  #progress {
+    position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 10;
+    background: #fff; opacity: .8; transform-origin: left; transform: scaleX(0);
+    pointer-events: none;
+  }
+
+  h2 {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 2.4px; color: var(--muted); margin-bottom: 18px;
+  }
+
+  /* ---------- Профиль ---------- */
+  .profile { text-align: center; padding-top: 34px; }
+  .avatar-wrap { width: 132px; height: 132px; margin: 0 auto 20px; position: relative; }
+  .avatar-wrap::before {
+    content: ""; position: absolute; inset: -7px; border-radius: 50%;
+    border: 1px solid var(--line);
+  }
+  .avatar, .avatar-fallback {
+    width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+    border: 2px solid #fff; background: #1a1a1a;
+    filter: grayscale(1) contrast(1.05);
+    transition: filter .4s;
+  }
+  .avatar:hover { filter: grayscale(0); }
+  .avatar-fallback {
+    display: none; align-items: center; justify-content: center;
+    font-size: 52px; font-weight: 800; color: #fff; filter: none;
+    background: linear-gradient(135deg, #3a3a3a, #0e0e0e);
+  }
+  h1 { font-size: 32px; font-weight: 800; letter-spacing: -.5px; }
+  .tagline { color: var(--soft); font-size: 14px; margin-top: 6px; letter-spacing: .3px; }
+  .bio { color: var(--muted); line-height: 1.7; margin-top: 18px; font-size: 15px; text-align: left; white-space: pre-line; }
+
+  /* ---------- Плеер ---------- */
+  .player-cover {
+    position: relative; width: 100%; max-width: 280px; aspect-ratio: 1;
+    margin: 0 auto 22px; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0,0,0,.7);
+    transition: transform .4s ease;
+  }
+  .player-cover.playing { transform: scale(1.025); }
+  .player-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .now { text-align: center; margin-bottom: 18px; }
+  .now-title { font-weight: 700; font-size: 18px; letter-spacing: -.2px; }
+  .now-artist { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .row { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; margin-bottom: 14px; }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none; flex: 1; height: 4px; border-radius: 2px;
+    background: linear-gradient(to right, #fff var(--p, 0%), rgba(255,255,255,.15) var(--p, 0%));
+    outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: none; }
+  input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: none; }
+
+  .controls { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 6px 0 20px; }
+  .btn {
+    background: transparent; border: 1px solid var(--line); color: var(--text);
+    width: 44px; height: 44px; border-radius: 50%; cursor: pointer; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s, transform .1s;
+  }
+  .btn:hover { background: var(--glass-2); }
+  .btn:active { transform: scale(.93); }
+  .btn.play { width: 58px; height: 58px; background: #fff; color: #000; border-color: #fff; font-size: 18px; }
+  .btn.play:hover { background: #dcdcdc; }
+  .vol { max-width: 200px; margin: 0 auto 8px; }
+
+  .playlist { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .playlist li {
+    display: flex; align-items: center; gap: 14px; padding: 8px 10px;
+    border-radius: 14px; cursor: pointer; transition: background .15s;
+  }
+  .playlist li:hover { background: var(--glass-2); }
+  .playlist li.active { background: rgba(255,255,255,.1); }
+  .playlist img { width: 46px; height: 46px; border-radius: 9px; object-fit: cover; flex-shrink: 0; filter: grayscale(.4); }
+  .playlist li.active img { filter: none; }
+  .playlist .t { font-size: 14px; font-weight: 600; }
+  .playlist .a { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .playlist .eq { margin-left: auto; display: none; gap: 2px; align-items: flex-end; height: 14px; }
+  .playlist li.active .eq { display: flex; }
+  .eq i { width: 3px; background: #fff; border-radius: 1px; height: 4px; }
+  body.is-playing .playlist li.active .eq i { animation: eq .8s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: .2s !important; }
+  .eq i:nth-child(3) { animation-delay: .4s !important; }
+  @keyframes eq { 0%,100% { height: 3px; } 50% { height: 14px; } }
+  .empty { color: var(--muted); font-size: 14px; text-align: center; }
+
+  /* ---------- Соцсети ---------- */
+  .socials { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .social {
+    display: flex; align-items: center; justify-content: space-between;
+    text-decoration: none; color: var(--text);
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; font-weight: 600; font-size: 14px;
+    transition: background .2s, color .2s, transform .12s;
+  }
+  .social span { opacity: .5; transition: transform .2s, opacity .2s; }
+  .social:hover { background: #fff; color: #000; transform: translateY(-2px); }
+  .social:hover span { opacity: 1; transform: translate(2px, -2px); }
+
+  footer { text-align: center; color: #555; font-size: 12px; letter-spacing: .5px; }
+
+  /* ---------- Редактор треков ---------- */
+  #editor[hidden], #editor [hidden] { display: none; }
+  .hint { color: var(--muted); font-size: 13px; line-height: 1.6; margin-bottom: 16px; }
+  .field, .file {
+    display: block; width: 100%; margin-bottom: 10px;
+    background: var(--glass-2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 12px; padding: 12px 14px; font: inherit; font-size: 14px; outline: none;
+  }
+  .field:focus { border-color: rgba(255,255,255,.4); }
+  .file span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+  .file input { width: 100%; color: var(--soft); font-size: 13px; }
+  .btn-wide {
+    width: 100%; padding: 13px; border-radius: 12px; cursor: pointer; margin-top: 8px;
+    font: inherit; font-weight: 600; font-size: 14px;
+    background: transparent; color: var(--text); border: 1px solid var(--line);
+    transition: background .2s;
+  }
+  .btn-wide:hover { background: var(--glass-2); }
+  .btn-wide.solid { background: #fff; color: #000; border-color: #fff; }
+  .btn-wide.solid:hover { background: #dcdcdc; }
+  .edit-list { list-style: none; margin: 18px 0 10px; display: flex; flex-direction: column; gap: 6px; }
+  .edit-list li { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; }
+  .edit-list img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+  .edit-list .meta { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .edit-list .meta .sub { color: var(--muted); font-size: 12px; }
+  .edit-list button { background: transparent; border: 1px solid var(--line); color: var(--soft); border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 12px; }
+  .edit-list button:hover { background: var(--glass-2); }
+
+  /* ---------- Плейлист плиткой (вместо списка) ---------- */
+  .playlist {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px;
+    max-height: 480px; overflow-y: auto; padding-right: 4px;
+    scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent;
+  }
+  .playlist li { position: relative; flex-direction: column; align-items: stretch; gap: 8px; padding: 8px; }
+  .playlist li > div:not(.eq) { min-width: 0; }
+  .playlist img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 12px; }
+  .playlist .t, .playlist .a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .playlist .t { font-size: 13px; }
+  .playlist .eq {
+    position: absolute; top: 14px; right: 14px; margin: 0; padding: 5px 6px;
+    background: rgba(0,0,0,.65); border-radius: 8px; backdrop-filter: blur(6px);
+  }
+  @media (max-width: 420px) { .playlist { grid-template-columns: repeat(2, 1fr); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .player-cover.playing { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<div class="bg-overlay" id="overlay"></div>
+<div id="progress"></div>
+
+<main>
+  <section class="card profile reveal">
+    <div class="avatar-wrap">
+      <img class="avatar" id="avatar" src="avatar.jpg" alt="Аватар">
+      <div class="avatar-fallback" id="avatarFallback">X</div>
+    </div>
+    <h1 id="nick"></h1>
+    <p class="tagline" id="tagline"></p>
+    <p class="bio" id="bio"></p>
+  </section>
+
+  <section class="card reveal">
+    <h2>Мои соцсети</h2>
+    <div class="socials" id="socials"></div>
+  </section>
+
+  <section class="card reveal">
+    <h2>Мои любимые треки</h2>
+    <div id="playerBox">
+      <div class="player-cover" id="coverBox"><img id="cover" alt="Обложка"></div>
+      <div class="now">
+        <div class="now-title" id="nowTitle">—</div>
+        <div class="now-artist" id="nowArtist"></div>
+      </div>
+      <div class="row">
+        <span id="cur">0:00</span>
+        <input type="range" id="seek" min="0" max="100" value="0" step="0.1">
+        <span id="dur">0:00</span>
+      </div>
+      <div class="controls">
+        <button class="btn" id="prev" aria-label="Предыдущий">⏮</button>
+        <button class="btn play" id="play" aria-label="Воспроизвести">▶</button>
+        <button class="btn" id="next" aria-label="Следующий">⏭</button>
+      </div>
+      <div class="row vol">
+        <span>🔈</span>
+        <input type="range" id="vol" min="0" max="1" value="0.8" step="0.01">
+      </div>
+      <ul class="playlist" id="playlist"></ul>
+    </div>
+    <audio id="audio" preload="metadata"></audio>
+  </section>
+
+  <section class="card" id="editor" hidden>
+    <h2>Редактор треков</h2>
+    <p class="hint" id="editorLocked" hidden>Редактор закрыт: треки сохранены. Чтобы начать заново, откройте страницу с адресом, который оканчивается на <b>#reset</b> (это удалит добавленные здесь треки).</p>
+    <div id="editorForm" hidden>
+      <p class="hint">Добавленные треки сохраняются в этом браузере. Чтобы их увидели и другие посетители, нажмите «Скачать файлы для GitHub» и загрузите содержимое архива в репозиторий рядом с index.html.</p>
+      <form id="addForm">
+        <input class="field" id="fTitle" placeholder="Название трека" required>
+        <input class="field" id="fArtist" placeholder="Исполнитель">
+        <label class="file"><span>Аудиофайл (mp3 и др.)</span><input type="file" id="fAudio" accept="audio/*" required></label>
+        <label class="file"><span>Обложка (по желанию)</span><input type="file" id="fCover" accept="image/*"></label>
+        <button class="btn-wide" type="submit">Добавить трек</button>
+      </form>
+      <ul class="edit-list" id="editList"></ul>
+      <button class="btn-wide" id="btnExport" type="button">Скачать файлы для GitHub (.zip)</button>
+      <button class="btn-wide solid" id="btnLock" type="button">Сохранить и закрыть редактор</button>
+    </div>
+  </section>
+
+  <footer class="reveal">© <span id="year"></span> xanredbull</footer>
+</main>
+
+<script>
+/* =========================================================
+   НАСТРОЙКИ — меняйте только этот блок
+   ========================================================= */
+const PROFILE = {
+  nick: "xanredbull",
+  tagline: "Коротко о себе: чем занимаешься / что любишь",
+  bio: "Напишите здесь свою автобиографию: кто вы, откуда, чем увлекаетесь.\nМожно в несколько абзацев."
+};
+
+/* ФОН. Выберите один вариант:
+   type: "particles" — плавающие точки и линии
+   type: "rain"      — медленный цифровой дождь
+   type: "waves"     — плавные волны
+   type: "video"     — ваше видео, file: "bg/background.mp4" (mp4 или webm)
+   type: "image"     — ваша картинка или гифка, file: "bg/background.gif"
+   dim: затемнение от 0 (нет) до 0.9 (почти чёрный), чтобы текст читался
+   grayscale: true — сделать видео/картинку чёрно-белыми, false — оставить как есть
+   contrast: контраст видео/картинки, 1 — без изменений, 1.2 — чуть жёстче
+   brightness: яркость видео/картинки, 1 — без изменений, 0.8 — темнее
+   position: какую часть видео показывать, "X% Y%". "50% 50%" — по центру,
+             "50% 0%" — верх видео (небо), "50% 100%" — низ, "0% 50%" — левый край, "100% 50%" — правый
+   zoom: приближение, 1 — без изменений, 1.3 — крупнее */
+const BACKGROUND = {
+  type: "particles",
+  file: "",
+  dim: 0.35,
+  grayscale: true,
+  contrast: 1.15,
+  brightness: 0.85,
+  position: "50% 50%",
+  zoom: 1
+};
+
+/* Файлы треков кладите в tracks/, обложки в covers/.
+   Если обложки нет, покажется серая заглушка. */
+let TRACKS = [
+  { title: "Название трека 1", artist: "Исполнитель", file: "tracks/track1.mp3", cover: "covers/track1.jpg" },
+  { title: "Название трека 2", artist: "Исполнитель", file: "tracks/track2.mp3", cover: "covers/track2.jpg" },
+  { title: "Название трека 3", artist: "Исполнитель", file: "tracks/track3.mp3", cover: "covers/track3.jpg" }
+];
+
+const SOCIALS = [
+  { name: "Telegram", url: "https://t.me/ваш_ник" },
+  { name: "VK",       url: "https://vk.com/ваш_ник" },
+  { name: "Discord",  url: "https://discord.com/users/ваш_id" }
+];
+/* ========================================================= */
+
+
+/* ---------- Профиль ---------- */
+document.getElementById("nick").textContent = PROFILE.nick;
+document.getElementById("tagline").textContent = PROFILE.tagline;
+document.getElementById("bio").textContent = PROFILE.bio;
+document.getElementById("year").textContent = new Date().getFullYear();
+document.title = PROFILE.nick;
+
+const avatar = document.getElementById("avatar");
+const fallback = document.getElementById("avatarFallback");
+fallback.textContent = PROFILE.nick.charAt(0).toUpperCase();
+avatar.addEventListener("error", () => { avatar.style.display = "none"; fallback.style.display = "flex"; });
+
+/* ---------- Соцсети ---------- */
+const socialsEl = document.getElementById("socials");
+SOCIALS.forEach((s, i) => {
+  const a = document.createElement("a");
+  a.style.setProperty("--i", i);
+  a.className = "social";
+  a.href = s.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+  a.innerHTML = "<b></b><span>↗</span>";
+  a.querySelector("b").textContent = s.name;
+  socialsEl.appendChild(a);
+});
+
+/* ---------- Анимации при прокрутке ---------- */
+(function initScrollEffects() {
+  const items = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        const el = e.target;
+        if (e.isIntersecting) {
+          // блок появился в экране — проигрываем анимацию входа
+          if (!el.classList.contains("in")) {
+            el.classList.add("in", "animating");
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.classList.remove("animating"), 1800);
+          }
+        } else if (e.boundingClientRect.top > 0) {
+          // блок ушёл вниз за экран (прокрутка вверх) — убираем, чтобы при возврате анимация сыграла снова
+          clearTimeout(el._t);
+          el.classList.remove("in", "animating");
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    items.forEach(el => io.observe(el));
+  } else {
+    items.forEach(el => el.classList.add("in"));
+  }
+
+  const bar = document.getElementById("progress");
+  let ticking = false;
+  function update() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = "scaleX(" + (max > 0 ? Math.min(scrollY / max, 1) : 0) + ")";
+    ticking = false;
+  }
+  addEventListener("scroll", () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
+})();
+
+/* ---------- Анимированный фон ---------- */
+(function initBackground() {
+  const bg = document.getElementById("bg");
+  document.documentElement.style.setProperty("--dim", BACKGROUND.dim);
+  document.documentElement.style.setProperty("--bg-pos", BACKGROUND.position || "50% 50%");
+  document.documentElement.style.setProperty("--bg-zoom", BACKGROUND.zoom || 1);
+  document.documentElement.style.setProperty("--bg-filter",
+    (BACKGROUND.grayscale ? "grayscale(1) " : "") +
+    "contrast(" + (BACKGROUND.contrast ?? 1) + ") " +
+    "brightness(" + (BACKGROUND.brightness ?? 1) + ")");
+  const type = BACKGROUND.type;
+
+  /* --- положение мышки (в пикселях экрана и в диапазоне -1..1) --- */
+  const mouse = { x: -9999, y: -9999, nx: 0, ny: 0 };
+  addEventListener("pointermove", e => {
+    mouse.x = e.clientX; mouse.y = e.clientY;
+    mouse.nx = (e.clientX / innerWidth - 0.5) * 2;
+    mouse.ny = (e.clientY / innerHeight - 0.5) * 2;
+  }, { passive: true });
+  document.addEventListener("mouseleave", () => { mouse.x = mouse.y = -9999; mouse.nx = mouse.ny = 0; });
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* --- для видео и картинки: плавный сдвиг фона за мышкой (параллакс) --- */
+  function parallax() {
+    if (reduceMotion) return;
+    let cx = 0, cy = 0;
+    const root = document.documentElement.style;
+    (function tick() {
+      cx += (-mouse.nx * 1.4 - cx) * 0.06;
+      cy += (-mouse.ny * 1.4 - cy) * 0.06;
+      root.setProperty("--mx", cx.toFixed(3));
+      root.setProperty("--my", cy.toFixed(3));
+      requestAnimationFrame(tick);
+    })();
+  }
+
+  if (type === "video") {
+    const v = document.createElement("video");
+    v.src = BACKGROUND.file; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
+    bg.appendChild(v); v.play().catch(() => {});
+    parallax();
+    return;
+  }
+  if (type === "image") {
+    const img = document.createElement("img");
+    img.src = BACKGROUND.file; img.alt = "";
+    bg.appendChild(img);
+    parallax();
+    return;
+  }
+
+  const canvas = document.createElement("canvas");
+  bg.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  let W, H, dpr;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.width = innerWidth * dpr;
+    H = canvas.height = innerHeight * dpr;
+    canvas.style.width = innerWidth + "px";
+    canvas.style.height = innerHeight + "px";
+  }
+  resize();
+  addEventListener("resize", () => { resize(); setup(); });
+
+  let setup, frame;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (type === "rain") {
+    const chars = "01xanredbull<>/\\{}[]#$%&*+=";
+    let cols, drops, size;
+    setup = () => {
+      size = 16 * dpr;
+      cols = Math.ceil(W / size);
+      drops = Array.from({ length: cols }, () => Math.random() * -50);
+    };
+    frame = () => {
+      ctx.fillStyle = "rgba(0,0,0,.09)";
+      ctx.fillRect(0, 0, W, H);
+      ctx.font = size + "px monospace";
+      for (let i = 0; i < cols; i++) {
+        const ch = chars[Math.floor(Math.random() * chars.length)];
+        // колонки рядом с курсором ярче и падают быстрее
+        const near = Math.max(0, 1 - Math.abs(i * size - mouse.x * dpr) / (150 * dpr));
+        const g = Math.min(255, 70 + Math.floor(Math.random() * 130) + Math.floor(near * 90));
+        ctx.fillStyle = "rgb(" + g + "," + g + "," + g + ")";
+        ctx.fillText(ch, i * size, drops[i] * size);
+        if (drops[i] * size > H && Math.random() > .975) drops[i] = 0;
+        drops[i] += 0.35 + near * 0.9;
+      }
+    };
+  } else if (type === "waves") {
+    let t = 0;
+    let sx = -9999, sy = -9999; // сглаженное положение мышки
+    setup = () => {};
+    frame = () => {
+      ctx.clearRect(0, 0, W, H);
+      const lines = 7;
+      if (mouse.x > -9000) {
+        if (sx < -9000) { sx = mouse.x; sy = mouse.y; }
+        else { sx += (mouse.x - sx) * 0.1; sy += (mouse.y - sy) * 0.1; }
+      } else { sx = -9999; }
+      for (let k = 0; k < lines; k++) {
+        ctx.beginPath();
+        const amp = (30 + k * 14) * dpr;
+        const base = H * (0.35 + k * 0.07);
+        for (let x = 0; x <= W; x += 8 * dpr) {
+          let y = base
+            + Math.sin(x / (260 * dpr) + t * (0.6 + k * 0.08) + k) * amp
+            + Math.sin(x / (110 * dpr) - t * 0.9 + k * 2) * amp * 0.35;
+          // волны тянутся к курсору
+          if (sx > -9000) {
+            const dx = x - sx * dpr;
+            const infl = Math.exp(-(dx * dx) / (2 * Math.pow(160 * dpr, 2)));
+            y += (sy * dpr - y) * infl * 0.35;
+          }
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        const g = 60 + k * 25;
+        ctx.strokeStyle = "rgba(" + g + "," + g + "," + g + "," + (0.25 + k * 0.08) + ")";
+        ctx.lineWidth = 1.4 * dpr;
+        ctx.stroke();
+      }
+      t += 0.012;
+    };
+  } else {
+    /* particles (по умолчанию) */
+    let pts;
+    setup = () => {
+      const n = Math.min(110, Math.floor((innerWidth * innerHeight) / 14000));
+      pts = Array.from({ length: n }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - .5) * .35 * dpr, vy: (Math.random() - .5) * .35 * dpr,
+        r: (Math.random() * 1.4 + .6) * dpr
+      }));
+    };
+    frame = () => {
+      ctx.clearRect(0, 0, W, H);
+      const maxD = 140 * dpr;
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > W) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,.7)";
+        ctx.fill();
+        for (let j = i + 1; j < pts.length; j++) {
+          const q = pts[j];
+          const d = Math.hypot(p.x - q.x, p.y - q.y);
+          if (d < maxD) {
+            ctx.strokeStyle = "rgba(255,255,255," + (0.16 * (1 - d / maxD)) + ")";
+            ctx.lineWidth = dpr;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+          }
+        }
+        const mx = mouse.x * dpr, my = mouse.y * dpr;
+        const md = Math.hypot(p.x - mx, p.y - my);
+        if (md < 180 * dpr) {
+          ctx.strokeStyle = "rgba(255,255,255," + (0.35 * (1 - md / (180 * dpr))) + ")";
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mx, my); ctx.stroke();
+          // точки рядом с курсором мягко отталкиваются
+          if (md < 110 * dpr && md > 0.1) {
+            const f = (1 - md / (110 * dpr)) * 1.2 * dpr;
+            p.x += (p.x - mx) / md * f;
+            p.y += (p.y - my) / md * f;
+          }
+        }
+      }
+    };
+  }
+
+  setup();
+  function loop() { frame(); if (!still) requestAnimationFrame(loop); }
+  loop();
+})();
+
+/* ---------- Плеер ---------- */
+const PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' +
+  '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b3b3b"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient></defs>' +
+  '<rect width="200" height="200" fill="url(#g)"/>' +
+  '<circle cx="100" cy="100" r="46" fill="none" stroke="#777" stroke-width="2"/>' +
+  '<circle cx="100" cy="100" r="8" fill="#777"/>' +
+  '<circle cx="100" cy="100" r="30" fill="none" stroke="#555" stroke-width="1"/></svg>');
+
+function withFallback(img, src) {
+  img.onerror = () => { img.onerror = null; img.src = PLACEHOLDER; };
+  img.src = src || PLACEHOLDER;
+}
+
+const audio = document.getElementById("audio");
+const playBtn = document.getElementById("play");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+const seek = document.getElementById("seek");
+const vol = document.getElementById("vol");
+const curEl = document.getElementById("cur");
+const durEl = document.getElementById("dur");
+const nowTitle = document.getElementById("nowTitle");
+const nowArtist = document.getElementById("nowArtist");
+const playlistEl = document.getElementById("playlist");
+const coverEl = document.getElementById("cover");
+const coverBox = document.getElementById("coverBox");
+
+let index = 0;
+
+function fmt(t) {
+  if (!isFinite(t)) return "0:00";
+  return Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+}
+function paint(el) {
+  const p = ((el.value - el.min) / (el.max - el.min)) * 100;
+  el.style.setProperty("--p", p + "%");
+}
+
+function renderPlaylist() {
+  // плитки создаются один раз, дальше меняется только подсветка (иначе список прыгает наверх)
+  if (!playlistEl.children.length) {
+    TRACKS.forEach((t, i) => {
+      const li = document.createElement("li");
+      li.innerHTML = '<img alt="" loading="lazy"><div><div class="t"></div><div class="a"></div></div>' +
+                     '<div class="eq"><i></i><i></i><i></i></div>';
+      withFallback(li.querySelector("img"), t.cover);
+      li.querySelector(".t").textContent = t.title;
+      li.querySelector(".a").textContent = t.artist;
+      li.style.setProperty("--i", Math.min(i, 8));
+      li.addEventListener("click", () => {
+        if (i === index) { audio.paused ? audio.play() : audio.pause(); }
+        else { load(i); audio.play(); }
+      });
+      playlistEl.appendChild(li);
+    });
+  }
+  Array.from(playlistEl.children).forEach((li, i) => li.classList.toggle("active", i === index));
+
+  // подкрутить список (но не всю страницу) к играющему треку
+  const act = playlistEl.children[index];
+  if (act) {
+    const pr = playlistEl.getBoundingClientRect(), ar = act.getBoundingClientRect();
+    if (ar.top < pr.top) playlistEl.scrollTop -= pr.top - ar.top + 8;
+    else if (ar.bottom > pr.bottom) playlistEl.scrollTop += ar.bottom - pr.bottom + 8;
+  }
+}
+
+function load(i) {
+  index = (i + TRACKS.length) % TRACKS.length;
+  const t = TRACKS[index];
+  audio.src = t.file;
+  nowTitle.textContent = t.title;
+  nowArtist.textContent = t.artist;
+  withFallback(coverEl, t.cover);
+  seek.value = 0; paint(seek);
+  curEl.textContent = "0:00"; durEl.textContent = "0:00";
+  renderPlaylist();
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: t.title, artist: t.artist,
+      artwork: t.cover ? [{ src: t.cover }] : []
+    });
+  }
+}
+
+function startPlayer() {
+if (TRACKS.length === 0) {
+  document.getElementById("playerBox").innerHTML = '<p class="empty">Треки пока не добавлены.</p>';
+} else {
+  load(0);
+  audio.volume = parseFloat(vol.value); paint(vol);
+
+  playBtn.addEventListener("click", () => audio.paused ? audio.play() : audio.pause());
+  prevBtn.addEventListener("click", () => { load(index - 1); audio.play(); });
+  nextBtn.addEventListener("click", () => { load(index + 1); audio.play(); });
+
+  audio.addEventListener("play", () => {
+    playBtn.textContent = "⏸"; coverBox.classList.add("playing"); document.body.classList.add("is-playing");
+  });
+  audio.addEventListener("pause", () => {
+    playBtn.textContent = "▶"; coverBox.classList.remove("playing"); document.body.classList.remove("is-playing");
+  });
+  audio.addEventListener("ended", () => { load(index + 1); audio.play(); });
+  audio.addEventListener("loadedmetadata", () => durEl.textContent = fmt(audio.duration));
+  audio.addEventListener("timeupdate", () => {
+    curEl.textContent = fmt(audio.currentTime);
+    if (audio.duration) { seek.value = (audio.currentTime / audio.duration) * 100; paint(seek); }
+  });
+  seek.addEventListener("input", () => {
+    if (audio.duration) audio.currentTime = (seek.value / 100) * audio.duration;
+    paint(seek);
+  });
+  vol.addEventListener("input", () => { audio.volume = parseFloat(vol.value); paint(vol); });
+
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.setActionHandler("previoustrack", () => { load(index - 1); audio.play(); });
+    navigator.mediaSession.setActionHandler("nexttrack", () => { load(index + 1); audio.play(); });
+  }
+}
+}
+
+/* ---------- Хранилище треков в браузере (IndexedDB) ---------- */
+const DB_NAME = "xan-site", STORE = "tracks", LOCK_KEY = "xan-locked";
+
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function dbAll() {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const r = db.transaction(STORE).objectStore(STORE).getAll();
+    r.onsuccess = () => res(r.result.sort((a, b) => a.id - b.id));
+    r.onerror = () => rej(r.error);
+  });
+}
+async function dbWrite(fn) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, "readwrite");
+    fn(tx.objectStore(STORE));
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+const dbAdd = rec => dbWrite(s => s.add(rec));
+const dbDelete = id => dbWrite(s => s.delete(id));
+const dbClear = () => dbWrite(s => s.clear());
+
+function isLocked() { try { return localStorage.getItem(LOCK_KEY) === "1"; } catch (e) { return false; } }
+
+/* Откуда брать треки: 1) сохранённые в браузере, 2) tracks.json рядом с сайтом, 3) список TRACKS выше */
+async function resolveTracks() {
+  try {
+    const rows = await dbAll();
+    if (rows.length) {
+      return rows.map(r => ({
+        title: r.title, artist: r.artist,
+        file: URL.createObjectURL(r.audio),
+        cover: r.cover ? URL.createObjectURL(r.cover) : ""
+      }));
+    }
+  } catch (e) {}
+  try {
+    const res = await fetch("tracks.json", { cache: "no-cache" });
+    if (res.ok) {
+      const j = await res.json();
+      if (Array.isArray(j) && j.length) return j;
+    }
+  } catch (e) {}
+  return TRACKS;
+}
+
+/* ---------- Мини-ZIP без библиотек ---------- */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(buf) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(files) {
+  const enc = new TextEncoder();
+  const chunks = [], central = [];
+  let offset = 0;
+  const d = new Date();
+  const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  files.forEach(f => {
+    const name = enc.encode(f.name);
+    const crc = crc32(f.data);
+    const size = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(8, 0, true); lh.setUint16(10, time, true); lh.setUint16(12, date, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
+    lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(lh.buffer), name, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+    ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, time, true); ch.setUint16(14, date, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
+    ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + size;
+  });
+  const cdSize = central.reduce((s, c) => s + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
+}
+function extOf(name, mime, def) {
+  const m = /\.([a-z0-9]+)$/i.exec(name || "");
+  if (m) return m[1].toLowerCase();
+  const t = (mime || "").split("/")[1];
+  return t ? t.replace("mpeg", "mp3").replace("jpeg", "jpg") : def;
+}
+
+/* ---------- Редактор (открывается по адресу с #edit) ---------- */
+async function initEditor() {
+  if (location.hash === "#reset") {
+    if (confirm("Удалить все треки, сохранённые на сайте, и снова открыть редактор?")) {
+      try { await dbClear(); localStorage.removeItem(LOCK_KEY); } catch (e) {}
+    }
+    history.replaceState(null, "", location.pathname + location.search + "#edit");
+    location.reload();
+    return;
+  }
+  if (location.hash !== "#edit") return;
+
+  document.getElementById("editor").hidden = false;
+  if (isLocked()) { document.getElementById("editorLocked").hidden = false; return; }
+  document.getElementById("editorForm").hidden = false;
+
+  const fTitle = document.getElementById("fTitle");
+  const fArtist = document.getElementById("fArtist");
+  const fAudio = document.getElementById("fAudio");
+  const fCover = document.getElementById("fCover");
+
+  fAudio.addEventListener("change", () => {
+    if (!fTitle.value && fAudio.files[0]) fTitle.value = fAudio.files[0].name.replace(/\.[^.]+$/, "");
+  });
+
+  document.getElementById("addForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const title = fTitle.value.trim();
+    const audioFile = fAudio.files[0];
+    if (!title || !audioFile) return;
+    const coverFile = fCover.files[0] || null;
+    try {
+      await dbAdd({
+        title, artist: fArtist.value.trim(),
+        audio: audioFile, audioName: audioFile.name,
+        cover: coverFile, coverName: coverFile ? coverFile.name : ""
+      });
+    } catch (err) {
+      alert("Не удалось сохранить трек в браузере: " + (err && err.message ? err.message : err));
+      return;
+    }
+    location.reload();
+  });
+
+  let rows = [];
+  try { rows = await dbAll(); } catch (e) {}
+  const list = document.getElementById("editList");
+  rows.forEach(r => {
+    const li = document.createElement("li");
+    li.innerHTML = '<img alt=""><div class="meta"><div class="n"></div><div class="sub"></div></div><button type="button">Удалить</button>';
+    withFallback(li.querySelector("img"), r.cover ? URL.createObjectURL(r.cover) : "");
+    li.querySelector(".n").textContent = r.title;
+    li.querySelector(".sub").textContent = r.artist || "";
+    li.querySelector("button").addEventListener("click", async () => {
+      if (!confirm("Удалить трек «" + r.title + "»?")) return;
+      await dbDelete(r.id);
+      location.reload();
+    });
+    list.appendChild(li);
+  });
+
+  document.getElementById("btnExport").addEventListener("click", async () => {
+    if (!rows.length) { alert("Сначала добавьте хотя бы один трек."); return; }
+    const files = [], meta = [];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i], n = i + 1;
+      const aPath = "tracks/track" + n + "." + extOf(r.audioName, r.audio.type, "mp3");
+      files.push({ name: aPath, data: new Uint8Array(await r.audio.arrayBuffer()) });
+      let cPath = "";
+      if (r.cover) {
+        cPath = "covers/track" + n + "." + extOf(r.coverName, r.cover.type, "jpg");
+        files.push({ name: cPath, data: new Uint8Array(await r.cover.arrayBuffer()) });
+      }
+      meta.push({ title: r.title, artist: r.artist, file: aPath, cover: cPath });
+    }
+    files.push({ name: "tracks.json", data: new TextEncoder().encode(JSON.stringify(meta, null, 2)) });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(makeZip(files));
+    a.download = "xanredbull-site-files.zip";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  document.getElementById("btnLock").addEventListener("click", () => {
+    if (!confirm("После закрытия редактор исчезнет, и менять треки на сайте будет нельзя.\n\nВы уже скачали архив для GitHub?")) return;
+    try { localStorage.setItem(LOCK_KEY, "1"); } catch (e) {}
+    history.replaceState(null, "", location.pathname + location.search);
+    location.reload();
+  });
+}
+
+addEventListener("hashchange", () => location.reload());
+
+const LAST_ARTIST = "Lazzy2Wice"; // треки этого исполнителя всегда идут в конце плейлиста
+function sortTracks(list) {
+  const last = LAST_ARTIST.toLowerCase();
+  const isLast = t => (t.artist || "").toLowerCase().includes(last);
+  return [...list.filter(t => !isLast(t)), ...list.filter(isLast)];
+}
+
+(async () => {
+  TRACKS = sortTracks(await resolveTracks());
+  startPlayer();
+  initEditor();
+})();
+</script>
+</body>
+</html>
