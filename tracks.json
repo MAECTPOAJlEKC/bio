@@ -13,13 +13,13 @@
   },
   {
     "title": "Dirty",
-    "artist": "",
+    "artist": "KRISTIEE",
     "file": "tracks/track03.mp3",
     "cover": "covers/cover03.jpg"
   },
   {
     "title": "Супермаркет",
-    "artist": "",
+    "artist": "Пошлая Молли",
     "file": "tracks/track04.mp3",
     "cover": "covers/cover04.jpg"
   },
@@ -30,14 +30,14 @@
     "cover": "covers/cover05.jpg"
   },
   {
-    "title": "рэйчи",
-    "artist": "Табачка",
+    "title": "Табачка",
+    "artist": "Рейчи",
     "file": "tracks/track06.mp3",
     "cover": "covers/cover06.jpg"
   },
   {
-    "title": "морфин 4",
-    "artist": "",
+    "title": "морфи",
+    "artist": "Morphy",
     "file": "tracks/track07.mp3",
     "cover": "covers/cover07.jpg"
   },
@@ -55,37 +55,37 @@
   },
   {
     "title": "thank god",
-    "artist": "prod. smazzebeats",
+    "artist": "cowboyclicker",
     "file": "tracks/track10.mp3",
     "cover": "covers/cover10.jpg"
   },
   {
     "title": "dragging",
-    "artist": "prod. zvukiraja",
+    "artist": "cowboyclicker",
     "file": "tracks/track11.mp3",
     "cover": "covers/cover11.jpg"
   },
   {
     "title": "Упырь",
-    "artist": "",
+    "artist": "Раковая Выхухоль",
     "file": "tracks/track12.mp3",
     "cover": "covers/cover12.jpg"
   },
   {
     "title": "Именинника рэп",
-    "artist": "",
+    "artist": "Раковая Выхухоль",
     "file": "tracks/track13.mp3",
     "cover": "covers/cover12.jpg"
   },
   {
     "title": "Осенние ветки",
-    "artist": "",
+    "artist": "Раковая Выхухоль",
     "file": "tracks/track14.mp3",
     "cover": "covers/cover12.jpg"
   },
   {
     "title": "Сайт",
-    "artist": "",
+    "artist": "Раковая Выхухоль",
     "file": "tracks/track15.mp3",
     "cover": "covers/cover13.jpg"
   },
@@ -97,7 +97,7 @@
   },
   {
     "title": "НФС",
-    "artist": "",
+    "artist": "Раковая Выхухоль",
     "file": "tracks/track17.mp3",
     "cover": "covers/cover15.jpg"
   },
@@ -109,19 +109,19 @@
   },
   {
     "title": "Не Звони",
-    "artist": "prod. evo",
+    "artist": "Темний брил",
     "file": "tracks/track19.mp3",
     "cover": "covers/cover17.jpg"
   },
   {
     "title": "апрель",
-    "artist": "22kageyoshi",
+    "artist": "murasame",
     "file": "tracks/track20.mp3",
     "cover": "covers/cover18.jpg"
   },
   {
     "title": "ты в моих мыслях навсегда",
-    "artist": "",
+    "artist": "Урал гайсин и снялцепи",
     "file": "tracks/track60.mp3",
     "cover": "covers/cover36.jpg"
   },
@@ -132,20 +132,20 @@
     "cover": "covers/cover37.jpg"
   },
   {
-    "title": "мы парализованы",
-    "artist": "unreleased",
+    "title": "мы парализованы (unreleased)",
+    "artist": "Cupsize",
     "file": "tracks/track62.mp3",
     "cover": "covers/cover38.jpg"
   },
   {
-    "title": "день рождения",
-    "artist": "unreleased",
+    "title": "день рождения (unreleased)",
+    "artist": "Cupsize",
     "file": "tracks/track63.mp3",
     "cover": "covers/cover39.jpg"
   },
   {
     "title": "white tee w/ yung bruh",
-    "artist": "prod. nedarb",
+    "artist": "Lil Peep",
     "file": "tracks/track64.mp3",
     "cover": "covers/cover40.jpg"
   },
@@ -277,19 +277,19 @@
   },
   {
     "title": "My Fatal Disease",
-    "artist": "prod. LAZZY2WICE",
+    "artist": "LAZZY2WICE",
     "file": "tracks/track41.mp3",
     "cover": "covers/cover29.jpg"
   },
   {
     "title": "I Think I Lost Something",
-    "artist": "prod. LAZZY2WICE",
+    "artist": "LAZZY2WICE",
     "file": "tracks/track42.mp3",
     "cover": "covers/cover29.jpg"
   },
   {
     "title": "Moya",
-    "artist": "prod. LAZZY2WICE",
+    "artist": "LAZZY2WICE",
     "file": "tracks/track43.mp3",
     "cover": "covers/cover30.jpg"
   },
