@@ -1,4 +1,10 @@
 [
+    {
+    "title": "package",
+    "artist": "Cowboyclicker",
+    "file": "tracks/track66.mp3",
+    "cover": "covers/cover42.jpg"
+  },
   {
     "title": "ты любишь танцевать",
     "artist": "CUPSIZE",
@@ -7,7 +13,7 @@
   },
   {
     "title": "туда сюда",
-    "artist": "prod. spaisy",
+    "artist": "Violetta Sokolova",
     "file": "tracks/track02.mp3",
     "cover": "covers/cover02.jpg"
   },
@@ -36,14 +42,14 @@
     "cover": "covers/cover06.jpg"
   },
   {
-    "title": "морфи",
+    "title": "морфиморфи",
     "artist": "Morphy",
     "file": "tracks/track07.mp3",
     "cover": "covers/cover07.jpg"
   },
   {
     "title": "Dark Knight",
-    "artist": "prod. melokaj",
+    "artist": "covboyclicker",
     "file": "tracks/track08.mp3",
     "cover": "covers/cover08.jpg"
   },
